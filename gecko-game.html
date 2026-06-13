@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>壁虎小冒險 · 7個友善場景 (音效+動畫+計分+徽章頁版)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    /* 樣式與您提供的完全相同，此處省略以節省長度，實際請用原樣式 */
+    * { box-sizing: border-box; image-rendering: crisp-edges; image-rendering: pixelated; }
+    body { background: #1e3a2f; background-image: radial-gradient(#2d5a46 2px, #1a2f25 2px); background-size: 32px 32px; min-height: 100vh; display: flex; justify-content: center; align-items: center; font-family: 'Press Start 2P', 'Courier New', 'VT323', monospace; padding: 1.5rem; margin: 0; font-size: 20px; }
+    .gameboy { max-width: 1400px; width: 100%; background: #fef2df; border: 8px solid #3c2a1f; border-radius: 32px; box-shadow: 18px 18px 0px #1f140c; padding: 1.5rem; }
+    .screen { background: #fff7e8; border: 6px solid #b87c4f; border-radius: 32px; padding: 2rem 2rem 2.5rem 2rem; box-shadow: inset 0 0 0 3px #f5e2b0, 0 12px 0 #6b4c2c; animation: fadeInScale 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1); }
+    @keyframes fadeInScale { 0% { opacity: 0; transform: scale(0.96); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes bouncePop { 0% { transform: scale(0.9); opacity: 0; } 70% { transform: scale(1.05); } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes shakeGecko { 0% { transform: translate(1px, 1px) rotate(0deg); } 10% { transform: translate(-1px, -2px) rotate(-1deg); } 20% { transform: translate(-3px, 0px) rotate(1deg); } 30% { transform: translate(3px, 2px) rotate(0deg); } 40% { transform: translate(1px, -1px) rotate(1deg); } 50% { transform: translate(-1px, 2px) rotate(-1deg); } 60% { transform: translate(-3px, 1px) rotate(0deg); } 70% { transform: translate(3px, 1px) rotate(-1deg); } 80% { transform: translate(-1px, -1px) rotate(1deg); } 90% { transform: translate(1px, 2px) rotate(0deg); } 100% { transform: translate(0, 0) rotate(0); } }
+    @keyframes blinkCorrect { 0% { background-color: #c8e6c9; border-left-color: #2e7d32; } 50% { background-color: #a5d6a7; border-left-color: #1b5e20; box-shadow: 0 0 0 4px #a5d6a7; } 100% { background-color: #c8e6c9; border-left-color: #2e7d32; } }
+    @keyframes blinkWrong { 0% { background-color: #ffcdd2; border-left-color: #c62828; } 50% { background-color: #ef9a9a; border-left-color: #b71c1c; box-shadow: 0 0 0 4px #ef9a9a; } 100% { background-color: #ffcdd2; border-left-color: #c62828; } }
+    .score-progress-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; background: #d9c294; padding: 0.5rem 1rem; border-radius: 30px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.1), 0 2px 0 #aa8a5a; }
+    .score-box { background: #2f2a1f; color: #ffefc0; padding: 0.3rem 1rem; border-radius: 40px; font-size: 1rem; white-space: nowrap; }
+    .progress-container { flex: 1; height: 20px; background: #3c2a1f; border-radius: 20px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.3); }
+    .progress-fill { width: 0%; height: 100%; background: #6a994e; border-radius: 20px; transition: width 0.3s ease; }
+    .scene-counter { font-size: 0.8rem; color: #2a2418; background: #f1e3c9; padding: 0.2rem 0.6rem; border-radius: 30px; white-space: nowrap; }
+    .pixel-title { font-size: 3rem; font-weight: bold; text-align: center; letter-spacing: 4px; color: #3a2a1f; text-shadow: 5px 5px 0 #c9aa6f; margin-bottom: 0.5rem; }
+    .story-text { font-size: 1.8rem; line-height: 1.6; background: #fef0da; padding: 1.5rem; border-radius: 28px; border-left: 14px solid #d6a15a; font-family: 'Courier New', monospace; font-weight: bold; color: #2d2418; margin: 1.5rem 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem; }
+    .scenario-inline-img { width: 360px; max-width: 90%; height: auto; object-fit: contain; image-rendering: pixelated; background: #e2d5b6; border-radius: 28px; padding: 12px; box-shadow: inset 0 0 0 3px #f9efcf, 0 8px 0 #aa8e5e; transition: transform 0.2s; }
+    .scenario-inline-img:hover { transform: scale(1.02); }
+    .choices-pixel { display: flex; flex-wrap: wrap; gap: 2rem; margin: 2.5rem 0 1.5rem; justify-content: center; }
+    .pixel-btn { background: #d9c294; border: none; font-family: 'Press Start 2P', monospace; font-size: 1.3rem; font-weight: bold; padding: 16px 32px; color: #2a2418; text-align: center; box-shadow: 0 8px 0 #7a5a3a; cursor: pointer; border-radius: 24px; }
+    .pixel-btn:active { transform: translateY(4px); box-shadow: 0 4px 0 #7a5a3a; }
+    .pixel-btn-large { font-size: 1.5rem; padding: 18px 36px; background: #b3a15c; color: #1e2b1a; box-shadow: 0 8px 0 #5a3e24; }
+    .choice-option { flex: 1; min-width: 260px; background: #ecdcaa; border-radius: 48px; padding: 1.5rem; text-align: center; font-size: 2rem; font-weight: bold; cursor: pointer; box-shadow: 0 10px 0 #836e48; transition: 0.05s linear; animation: bouncePop 0.2s ease-out; }
+    .choice-option:active { transform: translateY(5px); box-shadow: 0 5px 0 #836e48; }
+    .choice-option:hover { background: #f5e5b5; transform: scale(1.02); }
+    .consequence-dual { display: flex; flex-wrap: wrap; gap: 2rem; margin: 1.5rem 0; justify-content: center; }
+    .consequence-card { flex: 1; min-width: 320px; background: #f4e5cd; border-radius: 32px; padding: 1.5rem; border: 4px solid #a67942; display: flex; flex-direction: column; align-items: center; text-align: center; transition: 0.2s; animation: bouncePop 0.25s ease-out; }
+    .consequence-card.correct-badge { background: #c8e6c9; border-left: 16px solid #2e7d32; }
+    .consequence-card.wrong-badge { background: #ffcdd2; border-left: 16px solid #c62828; }
+    .consequence-img { width: 380px; max-width: 90%; height: auto; margin: 1rem 0; border-radius: 28px; background: #f1e3c9; padding: 10px; }
+    .badge-text { font-size: 1.1rem; background: #2f3e2e; display: inline-block; padding: 8px 18px; border-radius: 60px; color: white; margin-bottom: 15px; }
+    .choice-label { font-size: 1.3rem; font-weight: bold; margin: 12px 0; }
+    .continue-wrapper { text-align: center; margin-top: 2.5rem; }
+    .result-box { background: #2f2a1f; padding: 1.8rem; border-radius: 32px; text-align: center; color: #ffefc0; margin: 1.5rem 0; font-size: 1.3rem; animation: bouncePop 0.3s ease-out; }
+    .gecko-emoji { font-size: 4rem; display: inline-block; }
+    .shake { animation: shakeGecko 0.5s ease-in-out; }
+    .blink-correct { animation: blinkCorrect 0.5s 2; }
+    .blink-wrong { animation: blinkWrong 0.5s 2; }
+    footer { text-align: center; font-size: 0.9rem; margin-top: 1.5rem; color: #866f48; }
+    .guide-list { text-align: left; font-size: 1.2rem; line-height: 2; margin: 1.5rem; background: #fef0da; padding: 1rem; border-radius: 28px; border-left: 14px solid #d6a15a; }
+    .guide-list li { margin-bottom: 1rem; list-style-type: none; padding-left: 1rem; }
+    .guide-list li::before { content: "🦎 "; margin-right: 0.5rem; }
+    .topic-highlight { color: #2e7d32; font-weight: bold; font-size: 1.3rem; display: inline-block; margin-bottom: 0.3rem; }
+    .warning { color: #c62828; background: #ffcdd2; display: inline-block; padding: 0.2rem 0.8rem; border-radius: 40px; font-size: 0.9rem; }
+    .badge-large { width: 200px; height: auto; image-rendering: pixelated; margin: 1rem auto; display: block; }
+    .badge-name { font-size: 1.2rem; color: #2e7d32; background: #fef0da; display: inline-block; padding: 0.3rem 1rem; border-radius: 40px; margin-top: 0.5rem; }
+    @media (max-width: 800px) { body { font-size: 16px; } .pixel-title { font-size: 2rem; } .story-text { font-size: 1.2rem; } .choice-option { font-size: 1.4rem; min-width: 200px; padding: 1rem; } .pixel-btn { font-size: 1rem; padding: 12px 20px; } .consequence-img { width: 260px; } .scenario-inline-img { width: 260px; } .guide-list { font-size: 0.9rem; } .topic-highlight { font-size: 1rem; } .score-box { font-size: 0.8rem; } .scene-counter { font-size: 0.7rem; } .badge-large { width: 120px; } }
+  </style>
+</head>
+<body>
+<div class="gameboy">
+  <div id="scoreBar" style="display: none;" class="score-progress-bar">
+    <div class="score-box">🏆 分數: <span id="scoreValue">0</span></div>
+    <div class="progress-container"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="scene-counter">場景 <span id="currentSceneNum">0</span> / <span id="totalScenesNum">7</span></div>
+  </div>
+
+  <!-- 畫面1 : 封面 -->
+  <div id="screen1" class="screen" style="display: block;">
+    <div class="pixel-title">🦎 TRAVEL TIME 🧭</div>
+    <div style="text-align: center; margin: 2rem 0;">
+      <div class="gecko-emoji" id="coverGecko">🐾 🦎 🌿</div>
+      <div class="story-text" style="text-align: center; font-size: 1.2rem; display: block; border-left: none;">與壁虎相遇 · 抉擇之旅</div>
+    </div>
+    <div class="continue-wrapper"><button id="startBtn" class="pixel-btn pixel-btn-large">🌟 START</button></div>
+    <footer>⚡ pixel moral choice + 音效動畫 ⚡</footer>
+  </div>
+
+  <!-- 畫面3 : 規則 -->
+  <div id="screen3" class="screen" style="display: none;">
+    <div class="pixel-title">📜 如何遊玩？</div>
+    <div class="story-text" style="display: block; text-align: center;">
+      ⚔️ 根據描述的情況，<br>🌟 選出對壁虎而言最合適的選項！<br>🧭 每個抉擇都會帶來不同後果，<br>&nbsp;&nbsp;學習善待小生命🌸。
+    </div>
+    <div class="continue-wrapper"><button id="continueRuleBtn" class="pixel-btn">▶ 繼續</button></div>
+  </div>
+
+  <!-- 畫面4 : 動態場景 -->
+  <div id="screen4" class="screen" style="display: none;">
+    <div class="pixel-title" id="sceneTitle">場景標題</div>
+    <div class="story-text">
+      <img class="scenario-inline-img" id="sceneImg" src="" alt="場景圖片" onerror="this.style.display='none'">
+      <span id="sceneDesc">場景描述</span>
+    </div>
+    <div class="choices-pixel">
+      <div id="choiceA" class="choice-option">選項 A</div>
+      <div id="choiceB" class="choice-option">選項 B</div>
+    </div>
+    <footer>❤️ 為壁虎著想，做出最好的選擇</footer>
+  </div>
+
+  <!-- 畫面5 : 後果 -->
+  <div id="screen5" class="screen" style="display: none;">
+    <div class="pixel-title">⚖️ 後果</div>
+    <div class="story-text" style="display: block; text-align: center;">✨ 無論你的選擇是什麼，都將影響壁虎的一生 ✨<br>以下為兩種行為的真實結果：</div>
+    <div class="consequence-dual" id="bothConsequencesArea"></div>
+    <div id="userChoiceHint" style="background:#e7dbbd; border-radius: 48px; padding: 0.8rem 1.2rem; text-align: center; margin-top: 1rem; font-size:1.1rem;">🤝 你選擇了：<span id="selectedActionText">—</span></div>
+    <div class="continue-wrapper"><button id="continueToResultBtn" class="pixel-btn">🔍 見證結局 ➕</button></div>
+  </div>
+
+  <!-- 畫面6 : 結局 + 下一個場景 -->
+  <div id="screen6" class="screen" style="display: none;">
+    <div class="pixel-title">🌿 壁虎的反應</div>
+    <div id="finalResultContent" class="result-box"></div>
+    <div class="choices-pixel" style="margin-top: 2rem;"><button id="nextSceneBtn" class="pixel-btn">➡️ 下一個場景</button></div>
+    <footer>✨ THANK YOU FOR PLAYING! ✨</footer>
+  </div>
+
+  <!-- 畫面7 : 最終結局教導 -->
+  <div id="screen7" class="screen" style="display: none;">
+    <div class="pixel-title">🦎 看見野生壁虎可以做什麼？</div>
+    <div class="guide-list">
+      <li><div class="topic-highlight">👀 看看就好，不要抓！</div><br>壁虎會害怕人類，抓牠可能會讓牠受傷，或者導致牠斷尾逃生。</li>
+      <li><div class="topic-highlight">🏠 非必要時，不要打擾牠們</div><br>壁虎進入屋內，是因為想吃燈光引來的蟲子。</li>
+      <li><div class="topic-highlight">🧹 如果想讓壁虎離開 → 清理食物碎屑和蟲子</div><br>沒有食物來源，壁虎自然會離開。</li>
+      <li><div class="topic-highlight">❌ 千萬不要使用：樟腦丸、黏鼠板</div><br>這些東西會讓壁虎中毒，或在痛苦中死亡。</li>
+    </div>
+    <div class="continue-wrapper"><button id="backToStartBtn" class="pixel-btn pixel-btn-large">🏁 返回封面</button></div>
+    <footer>🦎 多謝你學習善待小生命！</footer>
+  </div>
+
+  <!-- 畫面8 : 徽章展示頁 -->
+  <div id="screen8" class="screen" style="display: none;">
+    <div class="pixel-title">🏅 你的成就 🏅</div>
+    <div id="badgeDisplayArea" style="text-align: center; margin: 2rem 0;"></div>
+    <div class="continue-wrapper"><button id="badgeContinueBtn" class="pixel-btn pixel-btn-large">📖 繼續看教學</button></div>
+    <footer>✨ 恭喜你完成所有挑戰！ ✨</footer>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // 音效系統（與原相同）
+    let audioCtx = null;
+    let isAudioEnabled = false;
+    function initAudio() { if (audioCtx) return; audioCtx = new (window.AudioContext || window.webkitAudioContext)(); isAudioEnabled = true; }
+    function playTone(frequency, duration, type = 'sine', volume = 0.2) { if (!isAudioEnabled || !audioCtx) return; const now = audioCtx.currentTime; const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); osc.type = type; osc.frequency.value = frequency; gain.gain.value = volume; osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); gain.gain.exponentialRampToValueAtTime(0.00001, now + duration); osc.stop(now + duration); }
+    function playClick() { playTone(880, 0.08, 'square', 0.1); }
+    function playSelect() { playTone(660, 0.12, 'triangle', 0.15); }
+    function playCorrect() { playTone(523.25, 0.2, 'sine', 0.2); setTimeout(() => playTone(659.25, 0.3, 'sine', 0.2), 150); }
+    function playWrong() { playTone(440, 0.25, 'sawtooth', 0.2); setTimeout(() => playTone(330, 0.3, 'sawtooth', 0.18), 180); }
+    function playTransition() { playTone(600, 0.1, 'sine', 0.12); setTimeout(() => playTone(800, 0.1, 'sine', 0.12), 100); }
+    function playEnding(isGood) { if(isGood) { playTone(523.25, 0.2, 'sine', 0.2); setTimeout(() => playTone(659.25, 0.2, 'sine', 0.2), 200); setTimeout(() => playTone(783.99, 0.4, 'sine', 0.2), 400); } else { playTone(349.23, 0.3, 'sawtooth', 0.2); setTimeout(() => playTone(293.66, 0.4, 'sawtooth', 0.2), 300); } }
+    function playComplete() { playTone(523.25, 0.15, 'sine', 0.2); setTimeout(() => playTone(659.25, 0.15, 'sine', 0.2), 150); setTimeout(() => playTone(783.99, 0.3, 'sine', 0.2), 300); }
+    function enableAudioOnFirstClick() { if (isAudioEnabled) return; initAudio(); if (audioCtx) { const buffer = audioCtx.createBuffer(1, 1, 22050); const source = audioCtx.createBufferSource(); source.buffer = buffer; source.connect(audioCtx.destination); source.start(); } }
+    document.body.addEventListener('click', enableAudioOnFirstClick, { once: true });
+
+    // 場景資料
+    const SCENES = [
+      { title: "🏠 家中訪客", description: "🦎 你在家中發現了一隻野生壁虎！🤔 你應該怎麼做？", sceneImageUrl: "https://i.imgur.com/MItBwia.png", choiceA: "🐾 捉住它！", choiceB: "🍃 不打擾", correct: "B", consequenceA: "⚠️ 壁虎會十分害怕，甚至會甩尾巴！壓力巨大，可能受傷。", consequenceB: "🍃 壁虎會感到安心！牠會默默幫你吃掉蚊蟲，成為家中守護者。", finalGood: "💚 壁虎感到安心！牠慢慢爬回縫隙，夜晚幫你吃掉蚊子。正確抉擇！", finalBad: "💥 壁虎十分害怕，甚至會甩尾巴！牠斷尾求生，內心恐懼。這不是友善的對待。", correctChoiceImg: "https://i.imgur.com/4YHEqUq.png", wrongChoiceImg: "https://i.imgur.com/uV1tDIE.png" },
+      { title: "🪔 夜晚的燈光", description: "晚上你開燈吃零食，🐾 壁虎在燈附近的牆上。", sceneImageUrl: "https://i.imgur.com/ntRZq6b.png", choiceA: "關燈，清理食物渣", choiceB: "在牆角放樟腦丸", correct: "A", consequenceA: "✅ 壁虎自己離開，去找野外的蟲子吃。", consequenceB: "❌ 樟腦丸的氣味對壁虎有毒，會讓牠生病甚至死亡。", finalGood: "🌿 壁虎安心離開了，牠謝謝你保持環境整潔！", finalBad: "😢 壁虎因為毒氣生病了… 下次請不要用樟腦丸喔。", correctChoiceImg: "https://i.imgur.com/X9byxPD.png", wrongChoiceImg: "https://i.imgur.com/t53JyvT.png" },
+      { title: "🍞 廚房的地板", description: "🐜 地板有麵包屑和螞蟻，🍴 壁虎正在吃螞蟻。", sceneImageUrl: "https://i.imgur.com/KK2fAYt.png", choiceA: "用水潑壁虎趕走牠", choiceB: "掃地，並擦乾淨麵包屑", correct: "B", consequenceA: "❌ 壁虎被水淋濕，可能滑倒受傷或生病。", consequenceB: "✅ 螞蟻沒了，壁虎會自己離開廚房去找蟲子。", finalGood: "✨ 壁虎開心地去院子抓蟲子了！", finalBad: "💧 壁虎濕淋淋又害怕… 下次用水之前請想一想。", correctChoiceImg: "https://i.imgur.com/Ygjgnpm.png", wrongChoiceImg: "https://i.imgur.com/Wk6SiGA.png" },
+      { title: "👕 衣櫃裡", description: "壁虎跑進你的衣櫃，😬 你擔心弄髒衣服。", sceneImageUrl: "https://i.imgur.com/V8pJz4D.png", choiceA: "打開衣櫃門，離開房間幾小時", choiceB: "用吸塵器把壁虎吸出來", correct: "A", consequenceA: "✅ 壁虎沒有被威脅，會自己爬出去。", consequenceB: "❌ 吸塵器會嚴重弄傷壁虎，牠很可能會死掉。", finalGood: "🙂 幾小時後壁虎自己離開了，衣服也很乾淨！", finalBad: "💔 壁虎在吸塵器裡受傷了… 請不要用這種方式。", correctChoiceImg: "https://i.imgur.com/dapRQUK.png", wrongChoiceImg: "https://i.imgur.com/PmogYKX.png" },
+      { title: "🏠 家裡壁虎太多", description: "家裡壁虎太多，🤔 你想讓壁虎不要再出現。", sceneImageUrl: "https://i.imgur.com/yLlbvdb.png", choiceA: "清理食物殘渣，讓蟲子變少", choiceB: "噴殺蟲劑或用黏鼠板", correct: "A", consequenceA: "✅ 壁虎沒有蟲吃，就會搬家到外面，不會受傷。", consequenceB: "❌ 殺蟲劑會毒死壁虎，黏鼠板會讓牠痛苦掙扎很久。", finalGood: "🏡 家裡變乾淨，壁虎也搬到野外生活了！", finalBad: "☠️ 壁虎死了，家裡還有毒藥… 對人對動物都不好。", correctChoiceImg: "https://i.imgur.com/GHIQlTE.png", wrongChoiceImg: "https://i.imgur.com/7J47E7Q.png" },
+      { title: "🪨 路上的石頭", description: "你翻開石頭，看到一隻壁虎躲在下面。", sceneImageUrl: "https://i.imgur.com/702G1HM.png", choiceA: "輕輕把石頭蓋回去，不碰壁虎", choiceB: "抓起來放進水瓶，帶給同學看", correct: "A", consequenceA: "✅ 壁虎回到熟悉的家，只是短暫被打擾。", consequenceB: "❌ 水瓶又悶又熱，壁虎很快會脫水死亡；就算放掉也失去家園。", finalGood: "🪨 蓋回石頭，壁虎繼續安心休息～", finalBad: "🥤 水瓶裡的壁虎好痛苦… 請不要抓野生動物。", correctChoiceImg: "https://i.imgur.com/DNXwE7S.png", wrongChoiceImg: "https://i.imgur.com/KHyYJn0.png" },
+      { title: "🐱 壁虎躲避天敵", description: "😾 你家的貓一直盯著牆上的壁虎，🦎 壁虎很緊張。", sceneImageUrl: "https://i.imgur.com/lrHZZhM.png", choiceA: "🐱 把貓抱走", choiceB: "😼 不管貓", correct: "A", consequenceA: "✅ 壁虎趁機逃走，晚上再出來活動。", consequenceB: "❌ 貓可能會去抓壁虎，壁虎被貓抓到，會受傷或死亡。", finalGood: "🐱 貓去玩別的玩具，壁虎平安無事。", finalBad: "💔 壁虎被貓咬死了… 家裡少了幫手。", correctChoiceImg: "https://i.imgur.com/IfGY2Li.png", wrongChoiceImg: "https://i.imgur.com/cehr5tt.png" }
+    ];
+
+    let currentScore = 0;
+    let answeredIndex = new Array(SCENES.length).fill(false);
+    let currentSceneIndex = 0;
+    let selectedChoice = null;
+    let totalScenes = SCENES.length;
+
+    // DOM 元素
+    const screen1 = document.getElementById('screen1');
+    const screen3 = document.getElementById('screen3');
+    const screen4 = document.getElementById('screen4');
+    const screen5 = document.getElementById('screen5');
+    const screen6 = document.getElementById('screen6');
+    const screen7 = document.getElementById('screen7');
+    const screen8 = document.getElementById('screen8');
+    const scoreBarDiv = document.getElementById('scoreBar');
+    const scoreSpan = document.getElementById('scoreValue');
+    const progressFill = document.getElementById('progressFill');
+    const currentSceneNumSpan = document.getElementById('currentSceneNum');
+    const totalScenesNumSpan = document.getElementById('totalScenesNum');
+    const badgeDisplayArea = document.getElementById('badgeDisplayArea');
+    const sceneTitle = document.getElementById('sceneTitle');
+    const sceneDescSpan = document.getElementById('sceneDesc');
+    const sceneImg = document.getElementById('sceneImg');
+    const choiceADiv = document.getElementById('choiceA');
+    const choiceBDiv = document.getElementById('choiceB');
+    const bothArea = document.getElementById('bothConsequencesArea');
+    const selectedTextSpan = document.getElementById('selectedActionText');
+    const finalDiv = document.getElementById('finalResultContent');
+
+    function updateUI() {
+      scoreSpan.innerText = currentScore;
+      const progressPercent = (currentSceneIndex / totalScenes) * 100;
+      progressFill.style.width = progressPercent + '%';
+      currentSceneNumSpan.innerText = currentSceneIndex + 1;
+      totalScenesNumSpan.innerText = totalScenes;
+    }
+
+    function addScoreIfCorrect(scene, chosen) {
+      const isCorrect = (chosen === scene.correct);
+      if (isCorrect && !answeredIndex[currentSceneIndex]) {
+        currentScore += 10;
+        answeredIndex[currentSceneIndex] = true;
+        updateUI();
+        playCorrect();
+      } else if (!isCorrect) {
+        playWrong();
+      } else if (isCorrect) {
+        playCorrect();
+      }
+    }
+
+    function showLargeBadge() {
+      let badgeImg = "";
+      let badgeName = "";
+      if (currentScore === totalScenes * 10) {
+        badgeImg = "https://i.imgur.com/QWxHUzM.png";
+        badgeName = "完美守護者";
+      } else if (currentScore >= 50) {
+        badgeImg = "https://i.imgur.com/TpxIjwM.png";
+        badgeName = "壁虎好朋友";
+      } else if (currentScore >= 10) {
+        badgeImg = "https://i.imgur.com/s0jKd0g.png";
+        badgeName = "新手友善";
+      } else {
+        badgeImg = "";
+        badgeName = "再接再厲";
+      }
+      if (badgeImg) {
+        badgeDisplayArea.innerHTML = `<img class="badge-large" src="${badgeImg}" alt="${badgeName}徽章"><div class="badge-name">🏅 ${badgeName} 🏅</div><div style="margin-top:1rem; font-size:1rem;">你獲得了 ${currentScore} / 70 分</div>`;
+      } else {
+        badgeDisplayArea.innerHTML = `<div style="font-size:1.2rem;">🌟 你獲得了 ${currentScore} / 70 分</div><div>下次再努力，可以拿到徽章喔！</div>`;
+      }
+    }
+
+    function showScreen(screenId) {
+      [screen1, screen3, screen4, screen5, screen6, screen7, screen8].forEach(s => { if(s) s.style.display = 'none'; });
+      if (screenId === 1) {
+        screen1.style.display = 'block';
+        scoreBarDiv.style.display = 'none';
+      } else {
+        scoreBarDiv.style.display = 'flex';
+        if (screenId === 3) screen3.style.display = 'block';
+        if (screenId === 4) screen4.style.display = 'block';
+        if (screenId === 5) screen5.style.display = 'block';
+        if (screenId === 6) screen6.style.display = 'block';
+        if (screenId === 7) screen7.style.display = 'block';
+        if (screenId === 8) {
+          screen8.style.display = 'block';
+          showLargeBadge();
+        }
+      }
+      playTransition();
+    }
+
+    function loadScene(index) {
+      const scene = SCENES[index];
+      sceneTitle.innerText = scene.title;
+      sceneDescSpan.innerText = scene.description;
+      if (scene.sceneImageUrl && scene.sceneImageUrl !== "") {
+        sceneImg.src = scene.sceneImageUrl;
+        sceneImg.style.display = "inline-block";
+        sceneImg.style.background = "#e2d5b6";
+        sceneImg.innerText = "";
+      } else {
+        sceneImg.src = "";
+        sceneImg.alt = "🦎 圖片預留位置";
+        sceneImg.style.display = "flex";
+        sceneImg.style.alignItems = "center";
+        sceneImg.style.justifyContent = "center";
+        sceneImg.style.background = "#cbbd91";
+        sceneImg.style.fontSize = "1rem";
+        sceneImg.style.color = "#2d2418";
+        sceneImg.innerText = "🖼️ 這裡可以放圖片\n請在程式碼中替換 sceneImageUrl";
+      }
+      choiceADiv.innerHTML = `🅰️ ${scene.choiceA}`;
+      choiceBDiv.innerHTML = `🅱️ ${scene.choiceB}`;
+      updateUI();
+    }
+
+    function renderConsequences(scene, chosen) {
+      const hasCustomCorrectImg = scene.correctChoiceImg && scene.correctChoiceImg !== "";
+      const hasCustomWrongImg = scene.wrongChoiceImg && scene.wrongChoiceImg !== "";
+      const correctImgHtml = hasCustomCorrectImg ? `<img class="consequence-img" src="${scene.correctChoiceImg}" alt="正確後果圖" onerror="this.style.display='none'">` : `<div class="consequence-img" style="background:#c8e6c9; display:flex; align-items:center; justify-content:center;">✅ 好結果</div>`;
+      const wrongImgHtml = hasCustomWrongImg ? `<img class="consequence-img" src="${scene.wrongChoiceImg}" alt="錯誤後果圖" onerror="this.style.display='none'">` : `<div class="consequence-img" style="background:#ffcdd2; display:flex; align-items:center; justify-content:center;">❌ 壞結果</div>`;
+      bothArea.innerHTML = `<div class="consequence-card ${scene.correct === 'A' ? 'correct-badge' : 'wrong-badge'}"><div class="badge-text">${scene.correct === 'A' ? '✅ 正確做法' : '❌ 不恰當做法'}</div><div>🅰️ ${scene.choiceA}</div><div style="margin-top:8px">${scene.consequenceA}</div>${scene.correct === 'A' ? correctImgHtml : wrongImgHtml}</div><div class="consequence-card ${scene.correct === 'B' ? 'correct-badge' : 'wrong-badge'}"><div class="badge-text">${scene.correct === 'B' ? '✅ 正確做法' : '❌ 不恰當做法'}</div><div>🅱️ ${scene.choiceB}</div><div style="margin-top:8px">${scene.consequenceB}</div>${scene.correct === 'B' ? correctImgHtml : wrongImgHtml}</div>`;
+      selectedTextSpan.innerText = (chosen === 'A') ? scene.choiceA : scene.choiceB;
+      setTimeout(() => {
+        const cards = document.querySelectorAll('.consequence-card');
+        cards.forEach(card => {
+          if (card.classList.contains('correct-badge')) card.classList.add('blink-correct');
+          else card.classList.add('blink-wrong');
+        });
+        setTimeout(() => {
+          cards.forEach(card => card.classList.remove('blink-correct', 'blink-wrong'));
+        }, 800);
+      }, 100);
+    }
+
+    function showFinalOutcome(scene, chosen) {
+      const isCorrect = (chosen === scene.correct);
+      finalDiv.innerHTML = `<div style="font-size:2.5rem">${isCorrect ? '😊🦎✨' : '😢🦎💔'}</div><div style="margin:0.8rem 0;">${isCorrect ? scene.finalGood : scene.finalBad}</div><div style="font-size:0.9rem;">${isCorrect ? '👍 你學會了友善對待壁虎！' : '🌱 下次試試看另一個選項，壁虎會感謝你～'}</div>`;
+      const geckoDiv = finalDiv.querySelector('div:first-child');
+      if (geckoDiv) geckoDiv.classList.add('shake');
+      playEnding(isCorrect);
+    }
+
+    function handleChoice(choice) {
+      if (selectedChoice !== null) return;
+      playSelect();
+      selectedChoice = choice;
+      const scene = SCENES[currentSceneIndex];
+      renderConsequences(scene, choice);
+      addScoreIfCorrect(scene, choice);
+      showScreen(5);
+    }
+
+    function goToNextScene() {
+      playClick();
+      currentSceneIndex++;
+      if (currentSceneIndex < totalScenes) {
+        selectedChoice = null;
+        loadScene(currentSceneIndex);
+        showScreen(4);
+      } else {
+        playComplete();
+        showScreen(8);
+      }
+    }
+
+    function backToStart() {
+      playClick();
+      currentScore = 0;
+      answeredIndex.fill(false);
+      currentSceneIndex = 0;
+      selectedChoice = null;
+      updateUI();
+      showScreen(1);
+      const coverGecko = document.getElementById('coverGecko');
+      if (coverGecko) coverGecko.classList.add('shake');
+      setTimeout(() => { if(coverGecko) coverGecko.classList.remove('shake'); }, 500);
+    }
+
+    function goToTeachPage() {
+      playClick();
+      showScreen(7);
+    }
+
+    // 事件綁定（確保元素存在後再綁定）
+    const startBtn = document.getElementById('startBtn');
+    const continueRuleBtn = document.getElementById('continueRuleBtn');
+    const continueToResultBtn = document.getElementById('continueToResultBtn');
+    const nextSceneBtn = document.getElementById('nextSceneBtn');
+    const backToStartBtn = document.getElementById('backToStartBtn');
+    const badgeContinueBtn = document.getElementById('badgeContinueBtn');
+
+    if (startBtn) startBtn.addEventListener('click', () => { playClick(); showScreen(3); });
+    if (continueRuleBtn) continueRuleBtn.addEventListener('click', () => { 
+      playClick(); 
+      currentSceneIndex = 0; 
+      loadScene(0); 
+      showScreen(4); 
+    });
+    if (choiceADiv) choiceADiv.addEventListener('click', () => handleChoice('A'));
+    if (choiceBDiv) choiceBDiv.addEventListener('click', () => handleChoice('B'));
+    if (continueToResultBtn) continueToResultBtn.addEventListener('click', () => { 
+      if (!selectedChoice) return; 
+      playClick(); 
+      const scene = SCENES[currentSceneIndex]; 
+      showFinalOutcome(scene, selectedChoice); 
+      showScreen(6); 
+    });
+    if (nextSceneBtn) nextSceneBtn.addEventListener('click', () => goToNextScene());
+    if (backToStartBtn) backToStartBtn.addEventListener('click', () => backToStart());
+    if (badgeContinueBtn) badgeContinueBtn.addEventListener('click', () => goToTeachPage());
+
+    totalScenesNumSpan.innerText = totalScenes;
+    updateUI();
+    showScreen(1);
+
+    // hover音效
+    const allButtons = document.querySelectorAll('.pixel-btn, .choice-option');
+    allButtons.forEach(btn => {
+      btn.addEventListener('mouseenter', () => { playTone(1200, 0.05, 'sine', 0.05); });
+      btn.addEventListener('touchstart', (e) => { e.preventDefault(); btn.click(); });
+    });
+  })();
+</script>
+</body>
+</html>
